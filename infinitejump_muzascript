@@ -1,0 +1,89 @@
+-- Infinite Jump GUI Final v1.0
+-- made by muzascript
+
+local player = game.Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+local enabled = false
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "InfJumpGUIFinal"
+gui.Parent = player:WaitForChild("PlayerGui")
+
+-- Tombol mini
+local frame = Instance.new("TextButton")
+frame.Size = UDim2.new(0, 40, 0, 40) -- ukuran mini
+frame.Position = UDim2.new(0.03, 0, 0.8, 0)
+frame.BackgroundColor3 = Color3.fromRGB(0,0,0)
+frame.BackgroundTransparency = 0.5
+frame.BorderSizePixel = 0
+frame.Text = "👁"
+frame.TextScaled = true
+frame.TextColor3 = Color3.fromRGB(180,180,180)
+frame.Parent = gui
+
+-- Drag system
+local dragging = false
+local dragStart
+local startPos
+
+frame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		dragStart = input.Position
+		startPos = frame.Position
+	end
+end)
+
+frame.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = false
+	end
+end)
+
+UIS.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+		local delta = input.Position - dragStart
+		frame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
+
+-- Toggle ON/OFF
+frame.MouseButton1Click:Connect(function()
+	enabled = not enabled
+	frame.TextColor3 = enabled and Color3.fromRGB(60,180,90) or Color3.fromRGB(180,60,60)
+	pcall(function()
+		game.StarterGui:SetCore("SendNotification",{
+			Title = "Infinite Jump",
+			Text = enabled and "ON | muzascript" or "OFF | muzascript",
+			Duration = 2
+		})
+	end)
+end)
+
+-- Infinite Jump Logic
+UIS.JumpRequest:Connect(function()
+	if enabled then
+		local char = player.Character
+		if char then
+			local hum = char:FindFirstChildOfClass("Humanoid")
+			if hum then
+				hum:ChangeState(Enum.HumanoidStateType.Jumping)
+			end
+		end
+	end
+end)
+
+-- Notifikasi awal
+pcall(function()
+	game.StarterGui:SetCore("SendNotification",{
+		Title = "Infinite Jump",
+		Text = "Tap 👁 icon to toggle ON/OFF | muzascript",
+		Duration = 3
+	})
+end)
